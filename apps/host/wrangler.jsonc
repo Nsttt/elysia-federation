@@ -1,0 +1,6 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "compatibility_date": "2026-01-26",
+  "name": "elysia-host",
+  "main": "src/index.ts"
+}

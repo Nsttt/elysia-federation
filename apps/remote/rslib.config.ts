@@ -1,5 +1,6 @@
 import { pluginModuleFederation } from "@module-federation/rsbuild-plugin";
 import { defineConfig } from "@rslib/core";
+import { withZephyr } from "zephyr-rsbuild-plugin";
 import mfConfig from "./module-federation.config";
 
 export default defineConfig({
@@ -31,5 +32,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [pluginModuleFederation(mfConfig, { target: "node" })],
+  plugins: [ pluginModuleFederation(mfConfig, { target: "node" }), withZephyr()],
 });

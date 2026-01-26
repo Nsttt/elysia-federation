@@ -1,5 +1,5 @@
-import { createInstance } from "@module-federation/enhanced/runtime";
-import { node } from "@elysiajs/node";
+import { createInstance, type ModuleFederationRuntimePlugin } from "@module-federation/runtime";
+import { CloudflareAdapter } from "elysia/adapter/cloudflare-worker";
 import { Elysia } from "elysia";
 
 type RemoteRequest = {
@@ -19,11 +19,15 @@ type RemoteResponse = {
 type RemoteHandler = (input: RemoteRequest) => Promise<RemoteResponse> | RemoteResponse;
 type RemoteModule = RemoteHandler | { default: RemoteHandler };
 
-const ssrPublicPathPlugin = () => ({
+const ssrPublicPathPlugin = (): ModuleFederationRuntimePlugin => ({
   name: "ssr-public-path-fallback",
-  loadRemoteSnapshot: async (args: { remoteSnapshot: { publicPath?: string; ssrPublicPath?: string } }) => {
-    if (!args.remoteSnapshot.ssrPublicPath && args.remoteSnapshot.publicPath) {
-      args.remoteSnapshot.ssrPublicPath = args.remoteSnapshot.publicPath;
+  loadRemoteSnapshot: async (args) => {
+    const snapshot = args.remoteSnapshot as {
+      publicPath?: string;
+      ssrPublicPath?: string;
+    };
+    if (!snapshot.ssrPublicPath && snapshot.publicPath) {
+      snapshot.ssrPublicPath = snapshot.publicPath;
     }
     return args;
   },
@@ -45,10 +49,11 @@ const getRemoteHandler = () => {
   if (!remoteHandlerPromise) {
     remoteHandlerPromise = mf
       .loadRemote<RemoteModule | null>("elysia_remote/api-handler")
-      .then((module) => {
-        const handler = module && typeof module === "object" && "default" in module
-          ? module.default
-          : module;
+      .then((module): RemoteHandler => {
+        const handler =
+          module && typeof module === "object" && "default" in module
+            ? module.default
+            : module;
         if (!handler) {
           throw new Error("remote_handler_not_found");
         }
@@ -58,7 +63,7 @@ const getRemoteHandler = () => {
   return remoteHandlerPromise;
 };
 
-const app = new Elysia({ adapter: node() })
+export default new Elysia({ adapter: CloudflareAdapter })
   .get("/", () => ({ ok: true, service: "elysia-host" }))
   .all("/federated", async ({ request, query, body, set }) => {
     try {
@@ -87,9 +92,4 @@ const app = new Elysia({ adapter: node() })
         message: error instanceof Error ? error.message : "unknown_error",
       };
     }
-  })
-  .listen(3000);
-
-const hostname = app.server?.hostname ?? "127.0.0.1";
-const port = app.server?.port ?? 3000;
-console.log(`🦊 Elysia host listening at ${hostname}:${port}`);
+  }).compile();
