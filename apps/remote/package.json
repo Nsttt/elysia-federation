@@ -2,14 +2,16 @@
   "name": "remote",
   "version": "1.0.50",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "bun run --watch src/index.ts"
+    "dev": "rslib mf-dev",
+    "build": "rslib build"
   },
   "dependencies": {
-    "elysia": "latest"
+    "@module-federation/rsbuild-plugin": "0.23.0"
   },
   "devDependencies": {
-    "bun-types": "latest"
+    "@rslib/core": "0.19.3",
+    "@types/node": "24.10.9",
+    "typescript": "5.9.3"
   },
   "module": "src/index.js"
 }

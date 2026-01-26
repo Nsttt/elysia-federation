@@ -1,5 +1,4 @@
 {
   "name": "elysia-module-federation",
-  "private": true,
-  "workspaces": ["apps/*"]
+  "private": true
 }

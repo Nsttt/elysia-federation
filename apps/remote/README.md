@@ -1,15 +1,14 @@
-# Elysia with Bun runtime
+# Module Federation Remote (Node target)
 
-## Getting Started
-To get started with this template, simply paste this command into your terminal:
+## Run (Node + pnpm)
 ```bash
-bun create elysia ./elysia-example
+pnpm install
+pnpm dev
 ```
 
-## Development
-To start the development server run:
-```bash
-bun run dev
-```
+Serves manifest at `http://localhost:3022/mf-manifest.json`
 
-Open http://localhost:3000/ with your browser to see the result.
+## Build
+```bash
+pnpm build
+```

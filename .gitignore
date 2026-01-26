@@ -4,6 +4,8 @@
 /node_modules
 /.pnp
 .pnp.js
+.pnpm-store
+pnpm-debug.log*
 
 # testing
 /coverage
@@ -14,6 +16,8 @@
 
 # production
 /build
+/dist
+/apps/*/dist
 
 # misc
 .DS_Store
